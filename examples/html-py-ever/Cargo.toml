@@ -6,7 +6,7 @@ edition = "2021"
 
 [dependencies]
 scraper = { version = "0.29", features = ["atomic"] }
-pyo3 = "0.29.3"
+pyo3 = "0.30.1"
 
 [lib]
 name = "html_py_ever"
