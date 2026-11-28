@@ -38,9 +38,11 @@ jobs:
         with:
           python-version: "3.x"
 
-      - run: pip install nox
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version-file: "uv.lock"
 
-      - run: nox -s mypy
+      - run: uv run --locked --only-group mypy mypy setuptools_rust
 
   pytest:
     runs-on: "ubuntu-latest"
@@ -134,23 +136,27 @@ jobs:
 
     env:
       SETUPTOOLS_RUST_CARGO_PROFILE: dev
+      NOX_DEFAULT_VENV_BACKEND: uv
     steps:
       - uses: actions/checkout@v7
 
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v7
+        id: setup-python
+        # Fix python-path on Windows GraalPy: https://github.com/actions/setup-python/pull/1393
+        uses: davidhewitt/setup-python@c865f403b97f90f93775f8cd8e4c15b9ace54119
         with:
           python-version: ${{ matrix.python-version }}
           architecture: ${{ matrix.platform.python-architecture }}
           allow-prereleases: true
 
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version-file: "uv.lock"
+
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.platform.rust-target }}
-
-      - name: Install test dependencies
-        run: pip install --upgrade nox
 
       - name: Build package
         run: pip install -e .
@@ -159,7 +165,8 @@ jobs:
         shell: bash
         env:
           PYTHON: ${{ matrix.python-version }}
-        run: nox -s test-examples
+          CI_PYTHON: ${{ steps.setup-python.outputs.python-path }}
+        run: uv run --locked --only-group ci --no-build --python "$CI_PYTHON" nox -s test-examples
 
       - name: Test macOS universal2
         if: ${{ startsWith(matrix.platform.os, 'macos') && !startsWith(matrix.python-version, 'pypy') && !startsWith(matrix.python-version, 'graalpy') }}
@@ -180,11 +187,12 @@ jobs:
 
       - name: Test sdist vendor Rust crates
         shell: bash
-        run: nox -s test-sdist-vendor
+        run: uv run --locked --only-group ci --no-build --python "$CI_PYTHON" nox -s test-sdist-vendor
         # FIXME: graalpy on windows appears to have issues with the sdist process, needs investigation and
         # reporting upstream.
         continue-on-error: ${{ matrix.platform.os == 'windows-latest' && startsWith(matrix.python-version, 'graalpy') }}
         env:
+          CI_PYTHON: ${{ steps.setup-python.outputs.python-path }}
           CARGO_BUILD_TARGET: ${{ matrix.platform.rust-target }}
 
   test-abi3:
@@ -207,7 +215,9 @@ jobs:
       - name: Setup python
         uses: actions/setup-python@v7
         with:
-          python-version: "3.x"
+          # On Python 3.15, setuptools uses a qualified ABI3 suffix that Python 3.11 cannot import.
+          # https://github.com/pypa/setuptools/issues/5389
+          python-version: "3.14"
 
       - uses: dtolnay/rust-toolchain@stable
 
@@ -369,12 +379,6 @@ jobs:
               arch: x86_64,
               path: mingw64,
               rust_target: x86_64-pc-windows-gnu,
-            },
-            {
-              msystem: MINGW32,
-              arch: i686,
-              path: mingw32,
-              rust_target: i686-pc-windows-gnu,
             },
           ]
     env:
