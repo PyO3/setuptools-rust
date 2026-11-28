@@ -142,7 +142,8 @@ jobs:
 
       - name: Set up Python ${{ matrix.python-version }}
         id: setup-python
-        uses: actions/setup-python@v7
+        # Fix python-path on Windows GraalPy: https://github.com/actions/setup-python/pull/1393
+        uses: davidhewitt/setup-python@c865f403b97f90f93775f8cd8e4c15b9ace54119
         with:
           python-version: ${{ matrix.python-version }}
           architecture: ${{ matrix.platform.python-architecture }}
