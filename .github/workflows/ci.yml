@@ -375,12 +375,6 @@ jobs:
               path: mingw64,
               rust_target: x86_64-pc-windows-gnu,
             },
-            {
-              msystem: MINGW32,
-              arch: i686,
-              path: mingw32,
-              rust_target: i686-pc-windows-gnu,
-            },
           ]
     env:
       CARGO_BUILD_TARGET: ${{ matrix.rust_target }}
