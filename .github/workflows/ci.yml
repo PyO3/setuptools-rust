@@ -214,7 +214,9 @@ jobs:
       - name: Setup python
         uses: actions/setup-python@v7
         with:
-          python-version: "3.x"
+          # On Python 3.15, setuptools uses a qualified ABI3 suffix that Python 3.11 cannot import.
+          # https://github.com/pypa/setuptools/issues/5389
+          python-version: "3.14"
 
       - uses: dtolnay/rust-toolchain@stable
 
