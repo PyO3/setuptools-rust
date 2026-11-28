@@ -211,10 +211,19 @@ def ruff(session: nox.Session):
     session.run("ruff", "check", ".")
 
 
-@nox.session()
+@nox.session(venv_backend="none")
 def mypy(session: nox.Session):
-    session.install("mypy", "fat_macho", "types-setuptools", ".")
-    session.run("mypy", "setuptools_rust", *session.posargs)
+    session.run(
+        "uv",
+        "run",
+        "--locked",
+        "--only-group",
+        "mypy",
+        "mypy",
+        "setuptools_rust",
+        *session.posargs,
+        external=True,
+    )
 
 
 @nox.session()

@@ -53,6 +53,7 @@ build-backend = "setuptools.build_meta"
 [dependency-groups]
 ci = ["nox"]
 build = ["setuptools>=62.4", "setuptools_scm"]
+mypy = ["mypy", "fat_macho", "types-setuptools"]
 # setup-uv reads the locked version without installing it into the CI environment.
 bootstrap = ["uv"]
 
