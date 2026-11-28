@@ -134,23 +134,26 @@ jobs:
 
     env:
       SETUPTOOLS_RUST_CARGO_PROFILE: dev
+      NOX_DEFAULT_VENV_BACKEND: uv
     steps:
       - uses: actions/checkout@v7
 
       - name: Set up Python ${{ matrix.python-version }}
+        id: setup-python
         uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
           architecture: ${{ matrix.platform.python-architecture }}
           allow-prereleases: true
 
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version-file: "uv.lock"
+
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.platform.rust-target }}
-
-      - name: Install test dependencies
-        run: pip install --upgrade nox
 
       - name: Build package
         run: pip install -e .
@@ -159,7 +162,8 @@ jobs:
         shell: bash
         env:
           PYTHON: ${{ matrix.python-version }}
-        run: nox -s test-examples
+          CI_PYTHON: ${{ steps.setup-python.outputs.python-path }}
+        run: uv run --locked --only-group ci --no-build --python "$CI_PYTHON" nox -s test-examples
 
       - name: Test macOS universal2
         if: ${{ startsWith(matrix.platform.os, 'macos') && !startsWith(matrix.python-version, 'pypy') && !startsWith(matrix.python-version, 'graalpy') }}
@@ -180,11 +184,12 @@ jobs:
 
       - name: Test sdist vendor Rust crates
         shell: bash
-        run: nox -s test-sdist-vendor
+        run: uv run --locked --only-group ci --no-build --python "$CI_PYTHON" nox -s test-sdist-vendor
         # FIXME: graalpy on windows appears to have issues with the sdist process, needs investigation and
         # reporting upstream.
         continue-on-error: ${{ matrix.platform.os == 'windows-latest' && startsWith(matrix.python-version, 'graalpy') }}
         env:
+          CI_PYTHON: ${{ steps.setup-python.outputs.python-path }}
           CARGO_BUILD_TARGET: ${{ matrix.platform.rust-target }}
 
   test-abi3:

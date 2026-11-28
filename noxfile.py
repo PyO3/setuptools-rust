@@ -36,12 +36,8 @@ def test_sdist_vendor(session: nox.Session):
     cmd = ["python", "-m", "build", "--sdist", "--no-isolation"]
     session.run(*cmd, env=env, external=True)
 
-    session.run(
-        "python",
-        "-m",
-        "pip",
-        "install",
-        Path("dist") / "namespace_package-0.1.0.tar.gz[dev]",
+    session.install(
+        str(Path("dist") / "namespace_package-0.1.0.tar.gz[dev]"),
         "--no-build-isolation",
         "-v",
         # run in offline mode with a blank cargo home to prove the vendored
