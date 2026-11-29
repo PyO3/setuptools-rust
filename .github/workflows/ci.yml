@@ -326,7 +326,7 @@ jobs:
           python -m build --no-isolation
           ls -la dist/
           unzip -l dist/*.whl  # debug all files inside wheel file
-      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-qemu-action@v4.4.0
       - name: Install built wheel
         run: |
           docker run --rm --platform linux/arm64 \

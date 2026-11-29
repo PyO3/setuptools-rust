@@ -18,7 +18,6 @@ workflows:
         - 'msys2/setup-msys2@v2.34.0'
         - 'pypa/cibuildwheel@v4.2.1'
         - 'swatinem/rust-cache@v2.9.3'
-        - 'uraimo/run-on-arch-action@v3.2.1'
     '.github/workflows/release.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-python@v7.1.0'
@@ -113,8 +112,3 @@ dependencies:
         commit: 'sha1-d1527c8f67ef9af357290475d4af4b0fab8f12e0'
         owner_id: 580492
         repo_id: 298565987
-    'uraimo/run-on-arch-action@v3.2.1':
-        ref: 'v3.2.1'
-        commit: 'sha1-fa1f3e7de95534497266c7265950b5188355fbfb'
-        owner_id: 181436
-        repo_id: 211340922
