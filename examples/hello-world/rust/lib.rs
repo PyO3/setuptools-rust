@@ -6,7 +6,6 @@ use pyo3::prelude::*;
 #[pymodule]
 mod _lib {
     use pyo3::prelude::*;
-    use std::env;
 
     /// Formats the sum of two numbers as string.
     #[pyfunction]
@@ -17,15 +16,14 @@ mod _lib {
     /// Calls Python (see https://pyo3.rs for details)
     #[pyfunction]
     fn demo(py: Python) -> PyResult<()> {
-        let argv = env::args().collect::<Vec<_>>();
+        let argv: Vec<String> = py.import("sys")?.getattr("argv")?.extract()?;
         println!("argv = {:?}", argv);
-        // argv[0]: Python path, argv[1]: program name, argv[2..]: given args
 
-        let numbers: Vec<i32> = argv[2..].iter().map(|s| s.parse().unwrap()).collect();
+        let numbers: Vec<i32> = argv[1..].iter().map(|s| s.parse().unwrap()).collect();
 
         let python_sum = PyModule::import(py, "builtins")?.getattr("sum")?;
         let total: i32 = python_sum.call1((numbers,))?.extract()?;
-        println!("sum({}) = {:?}", argv[2..].join(", "), total);
+        println!("sum({}) = {:?}", argv[1..].join(", "), total);
         Ok(())
     }
 }
