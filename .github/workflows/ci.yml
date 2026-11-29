@@ -17,10 +17,10 @@ jobs:
   ruff:
     runs-on: "ubuntu-latest"
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
 
       - name: Set up Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.x"
 
@@ -31,24 +31,26 @@ jobs:
   mypy:
     runs-on: "ubuntu-latest"
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
 
       - name: Set up Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.x"
 
-      - run: pip install nox
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          version-file: "uv.lock"
 
-      - run: nox -s mypy
+      - run: uv run --locked --only-group mypy mypy setuptools_rust
 
   pytest:
     runs-on: "ubuntu-latest"
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
 
       - name: Set up Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.x"
 
@@ -68,7 +70,6 @@ jobs:
       matrix:
         python-version:
           [
-            "3.10",
             "3.11",
             "3.14",
             "3.13",
@@ -76,9 +77,8 @@ jobs:
             "3.14t",
             "3.15",
             "3.15t",
-            "pypy-3.11",
-            "graalpy-25.2", # 3.12
-            "graalpy-25.3", # 3.13
+            "pypy-3.12",
+            "graalpy-25.4", # 3.13
           ]
         platform:
           [
@@ -134,24 +134,27 @@ jobs:
 
     env:
       SETUPTOOLS_RUST_CARGO_PROFILE: dev
-      NOX_DEFAULT_VENV_BACKEND: ${{ matrix.platform.os == 'windows-latest' && startsWith(matrix.python-version, 'graalpy') && 'venv' || 'virtualenv' }}
+      NOX_DEFAULT_VENV_BACKEND: uv
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
 
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v7
+        id: setup-python
+        # Fix python-path on Windows GraalPy: https://github.com/actions/setup-python/pull/1393
+        uses: davidhewitt/setup-python@fix-graalpy
         with:
           python-version: ${{ matrix.python-version }}
           architecture: ${{ matrix.platform.python-architecture }}
           allow-prereleases: true
 
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          version-file: "uv.lock"
+
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.platform.rust-target }}
-
-      - name: Install test dependencies
-        run: pip install --upgrade nox
 
       - name: Build package
         run: pip install -e .
@@ -160,7 +163,8 @@ jobs:
         shell: bash
         env:
           PYTHON: ${{ matrix.python-version }}
-        run: nox -s test-examples
+          CI_PYTHON: ${{ steps.setup-python.outputs.python-path }}
+        run: uv run --locked --only-group ci --no-build --python "$CI_PYTHON" nox -s test-examples
 
       - name: Test macOS universal2
         if: ${{ startsWith(matrix.platform.os, 'macos') && !startsWith(matrix.python-version, 'pypy') && !startsWith(matrix.python-version, 'graalpy') }}
@@ -181,11 +185,12 @@ jobs:
 
       - name: Test sdist vendor Rust crates
         shell: bash
-        run: nox -s test-sdist-vendor
+        run: uv run --locked --only-group ci --no-build --python "$CI_PYTHON" nox -s test-sdist-vendor
         # FIXME: graalpy on windows appears to have issues with the sdist process, needs investigation and
         # reporting upstream.
         continue-on-error: ${{ matrix.platform.os == 'windows-latest' && startsWith(matrix.python-version, 'graalpy') }}
         env:
+          CI_PYTHON: ${{ steps.setup-python.outputs.python-path }}
           CARGO_BUILD_TARGET: ${{ matrix.platform.rust-target }}
 
   test-abi3:
@@ -204,11 +209,13 @@ jobs:
             ubuntu-24.04-arm,
           ]
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - name: Setup python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@v7.1.0
         with:
-          python-version: "3.11"
+          # On Python 3.15, setuptools uses a qualified ABI3 suffix that Python 3.11 cannot import.
+          # https://github.com/pypa/setuptools/issues/5389
+          python-version: "3.14"
 
       - uses: dtolnay/rust-toolchain@stable
 
@@ -231,7 +238,7 @@ jobs:
       # Now we switch to a different Python version and ensure we can install
       # the wheel we just built.
       - name: Setup python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.x"
 
@@ -261,21 +268,21 @@ jobs:
       matrix:
         platform: [{ arch: "aarch64" }, { arch: "armv7" }]
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - name: Set up Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.x"
-      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-qemu-action@v4.4.0
       - run: pip install nox
       - run: nox -s test-crossenv -- ${{ matrix.platform.arch }}
 
   test-cross:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - name: Setup python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.x"
       - uses: dtolnay/rust-toolchain@stable
@@ -283,16 +290,16 @@ jobs:
         # need cross HEAD for https://github.com/cross-rs/cross/issues/1645
         # will probably be ok to use released cross from 0.3
         run: cargo install cross --git https://github.com/cross-rs/cross
-      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-qemu-action@v4.4.0
       - run: pip install nox
       - run: nox -s test-cross
 
   test-zigbuild:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - name: Setup python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.10" # must match the build and test containers below
       - uses: dtolnay/rust-toolchain@stable
@@ -333,7 +340,7 @@ jobs:
   test-cibuildwheel:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-apple-darwin,x86_64-apple-darwin
@@ -365,19 +372,13 @@ jobs:
               path: mingw64,
               rust_target: x86_64-pc-windows-gnu,
             },
-            {
-              msystem: MINGW32,
-              arch: i686,
-              path: mingw32,
-              rust_target: i686-pc-windows-gnu,
-            },
           ]
     env:
       CARGO_BUILD_TARGET: ${{ matrix.rust_target }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - name: Install MSys2 and dependencies
-        uses: msys2/setup-msys2@v2
+        uses: msys2/setup-msys2@v2.34.0
         with:
           update: true
           msystem: ${{ matrix.msystem }}
@@ -415,9 +416,9 @@ jobs:
     runs-on: ubuntu-latest
     continue-on-error: ${{ matrix.rust-version == 'nightly' }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v7.6.0
+      - uses: actions/setup-node@v7.1.0
         with:
           node-version: 22
       - run: |
@@ -428,16 +429,16 @@ jobs:
           toolchain: ${{ matrix.rust-version }}
           components: rust-src
           targets: wasm32-unknown-emscripten
-      - uses: mymindstorm/setup-emsdk@v16
+      - uses: emscripten-core/setup-emsdk@v16
         with:
           version: ${{env.EMSCRIPTEN_VERSION}}
           actions-cache-folder: emsdk-cache
-      - uses: actions/cache@v6
+      - uses: actions/cache@v6.1.0
         with:
           path: |
             tests/pyodide
           key: ${{ hashFiles('tests/*.js') }} - ${{ hashFiles('noxfile.py') }} - ${{ steps.setup-python.outputs.python-path }}
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@v2.9.3
       - name: Test
         run: |
           export PATH=$ORIG_PATH:$PATH

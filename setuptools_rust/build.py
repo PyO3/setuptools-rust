@@ -493,7 +493,7 @@ class build_rust(RustCommand):
             if abi3_suffix is not None:
                 so_ext = get_config_var("EXT_SUFFIX")
                 assert isinstance(so_ext, str)
-                ext_path = ext_path[: -len(so_ext)] + get_abi3_suffix()
+                ext_path = ext_path[: -len(so_ext)] + abi3_suffix
 
         if ".abi3." in ext_path:
             return ext_path
