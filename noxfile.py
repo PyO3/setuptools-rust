@@ -36,12 +36,8 @@ def test_sdist_vendor(session: nox.Session):
     cmd = ["python", "-m", "build", "--sdist", "--no-isolation"]
     session.run(*cmd, env=env, external=True)
 
-    session.run(
-        "python",
-        "-m",
-        "pip",
-        "install",
-        Path("dist") / "namespace_package-0.1.0.tar.gz[dev]",
+    session.install(
+        str(Path("dist") / "namespace_package-0.1.0.tar.gz[dev]"),
         "--no-build-isolation",
         "-v",
         # run in offline mode with a blank cargo home to prove the vendored
@@ -215,10 +211,19 @@ def ruff(session: nox.Session):
     session.run("ruff", "check", ".")
 
 
-@nox.session()
+@nox.session(venv_backend="none")
 def mypy(session: nox.Session):
-    session.install("mypy", "fat_macho", "types-setuptools", ".")
-    session.run("mypy", "setuptools_rust", *session.posargs)
+    session.run(
+        "uv",
+        "run",
+        "--locked",
+        "--only-group",
+        "mypy",
+        "mypy",
+        "setuptools_rust",
+        *session.posargs,
+        external=True,
+    )
 
 
 @nox.session()
