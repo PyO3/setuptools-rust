@@ -326,7 +326,7 @@ jobs:
           python -m build --no-isolation
           ls -la dist/
           unzip -l dist/*.whl  # debug all files inside wheel file
-      - uses: uraimo/run-on-arch-action@v3.2.1
+      - uses: uraimo/run-on-arch-action@v3.3
         name: Install built wheel
         with:
           arch: aarch64
@@ -350,7 +350,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-apple-darwin,x86_64-apple-darwin
-      - uses: pypa/cibuildwheel@v4.2.1
+      - uses: pypa/cibuildwheel@v4.3.5
         env:
           CIBW_BUILD: cp310-*
           CIBW_BEFORE_BUILD: >
@@ -423,7 +423,7 @@ jobs:
     continue-on-error: ${{ matrix.rust-version == 'nightly' }}
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: astral-sh/setup-uv@v7.6.0
+      - uses: astral-sh/setup-uv@v10.4.0
       - uses: actions/setup-node@v7.1.0
         with:
           node-version: 22
