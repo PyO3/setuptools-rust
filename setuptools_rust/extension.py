@@ -291,7 +291,7 @@ class RustExtension:
             # If not quiet, let stderr be inherited
             stderr = subprocess.PIPE if quiet else None
             payload = check_subprocess_output(
-                metadata_command, stderr=stderr, encoding="latin-1", env=self.env.env
+                metadata_command, stderr=stderr, encoding="utf-8", env=self.env.env
             )
         except subprocess.CalledProcessError as e:
             raise SetupError(format_called_process_error(e))
