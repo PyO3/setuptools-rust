@@ -70,7 +70,6 @@ jobs:
       matrix:
         python-version:
           [
-            "3.10",
             "3.11",
             "3.14",
             "3.13",
@@ -78,9 +77,8 @@ jobs:
             "3.14t",
             "3.15",
             "3.15t",
-            "pypy-3.11",
-            "graalpy-25.2", # 3.12
-            "graalpy-25.3", # 3.13
+            "pypy-3.12",
+            "graalpy-25.4", # 3.13
           ]
         platform:
           [
