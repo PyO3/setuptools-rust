@@ -150,7 +150,16 @@ class build_rust(RustCommand):
         debug = self._is_debug_build(ext)
         use_cargo_crate_type = _check_cargo_supports_crate_type_option(ext.env)
 
-        package_id = ext.metadata(quiet=quiet)["resolve"]["root"]
+        metadata = ext.metadata("--no-deps", quiet=quiet)
+        manifest_path = Path(ext.path).resolve()
+        package_id = next(
+            (
+                package["id"]
+                for package in metadata["packages"]
+                if Path(package["manifest_path"]).resolve() == manifest_path
+            ),
+            None,
+        )
         if package_id is None:
             raise FileError(
                 f"manifest for Rust extention `{ext.name}` at path `{ext.path}` is a virtual manifest (a workspace root without a package).\n\n"
@@ -791,11 +800,12 @@ def _binding_features(
     elif ext.binding is Binding.PyO3:
         features = {"pyo3/extension-module"}
         if ext.py_limited_api == "auto":
+            abi = "abi3t" if get_config_var("Py_GIL_DISABLED") else "abi3"
             if isinstance(py_limited_api, str):
                 python_version = py_limited_api[2:]
-                features.add(f"pyo3/abi3-py{python_version}")
+                features.add(f"pyo3/{abi}-py{python_version}")
             elif py_limited_api:
-                features.add("pyo3/abi3")
+                features.add(f"pyo3/{abi}")
         return features
     elif ext.binding is Binding.RustCPython:
         return {"cpython/python3-sys", "cpython/extension-module"}
@@ -803,7 +813,7 @@ def _binding_features(
         raise PlatformError(f"unknown Rust binding: '{ext.binding}'")
 
 
-_PyLimitedApi = Literal["cp37", "cp38", "cp39", "cp310", "cp311", "cp312", True, False]
+_PyLimitedApi = str | bool
 
 
 def _override_cargo_default_target(plat_name: str, env: Env) -> str | _Platform:
@@ -944,8 +954,12 @@ def _replace_cross_target_dir(path: str, ext: RustExtension, *, quiet: bool) -> 
     dockerfile; invoking `cargo metadata` we can work out the correct local
     target directory.
     """
-    cross_target_dir = ext._metadata(cargo="cross", quiet=quiet)["target_directory"]
-    local_target_dir = ext._metadata(cargo="cargo", quiet=quiet)["target_directory"]
+    cross_target_dir = ext._metadata("cross", "--no-deps", quiet=quiet)[
+        "target_directory"
+    ]
+    local_target_dir = ext._metadata("cargo", "--no-deps", quiet=quiet)[
+        "target_directory"
+    ]
     return path.replace(cross_target_dir, local_target_dir)
 
 

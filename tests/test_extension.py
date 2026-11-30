@@ -33,6 +33,24 @@ def test_metadata_contents(hello_world_bin: RustBin) -> None:
     assert "target_directory" in metadata
 
 
+def test_metadata_utf8_manifest_path(tmp_path: Path, monkeypatch: MonkeyPatch) -> None:
+    monkeypatch.chdir(tmp_path)
+    crate_dir = tmp_path / "café"
+    (crate_dir / "src").mkdir(parents=True)
+    (crate_dir / "src" / "main.rs").write_text("fn main() {}\n", encoding="utf-8")
+    manifest = crate_dir / "Cargo.toml"
+    manifest.write_text(
+        '[package]\nname = "hello-world"\nversion = "0.1.0"\nedition = "2021"\n',
+        encoding="utf-8",
+    )
+
+    ext = RustBin("hello-world", path=str(manifest))
+    metadata = ext.metadata("--no-deps", quiet=True)
+    assert (
+        Path(metadata["packages"][0]["manifest_path"]).resolve() == manifest.resolve()
+    )
+
+
 def test_metadata_cargo_log(
     capfd: CaptureFixture, monkeypatch: MonkeyPatch, hello_world_bin: RustBin
 ) -> None:

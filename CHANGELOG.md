@@ -3,6 +3,7 @@
 ## Unreleased
 ### Fixed
 - Honor `SETUPTOOLS_EXT_SUFFIX` when replacing extension suffixes for limited-API builds.
+- Select PyO3's ABI3T features for limited-API builds targeting free-threaded Python.
 
 ### Packaging
 - Drop support for Python 3.9.

@@ -9,16 +9,14 @@ workflows:
         - 'actions/setup-node@v7.1.0'
         - 'actions/setup-python@v7.1.0'
         - 'astral-sh/setup-uv@v10.4.0'
-        - 'astral-sh/setup-uv@v7.6.0'
         - 'davidhewitt/setup-python@fix-graalpy'
         - 'docker/setup-qemu-action@v4.4.0'
         - 'dtolnay/rust-toolchain@master'
         - 'dtolnay/rust-toolchain@stable'
         - 'emscripten-core/setup-emsdk@v16'
         - 'msys2/setup-msys2@v2.34.0'
-        - 'pypa/cibuildwheel@v4.2.1'
+        - 'pypa/cibuildwheel@v4.3.5'
         - 'swatinem/rust-cache@v2.9.3'
-        - 'uraimo/run-on-arch-action@v3.2.1'
     '.github/workflows/release.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-python@v7.1.0'
@@ -59,11 +57,6 @@ dependencies:
         commit: 'sha1-1db35dd8eee11c5894872e0b383ae6c406cf738d'
         owner_id: 115962839
         repo_id: 846733598
-    'astral-sh/setup-uv@v7.6.0':
-        ref: 'v7.6.0'
-        commit: 'sha1-37802adc94f370d6bfd71619e3f0bf239e1f3b78'
-        owner_id: 115962839
-        repo_id: 846733598
     'davidhewitt/setup-python@fix-graalpy':
         ref: 'fix-graalpy'
         commit: 'sha1-c865f403b97f90f93775f8cd8e4c15b9ace54119'
@@ -94,9 +87,9 @@ dependencies:
         commit: 'sha1-3c51bf698df1e37b2261f53cb67797b97761185c'
         owner_id: 6759993
         repo_id: 213203501
-    'pypa/cibuildwheel@v4.2.1':
-        ref: 'v4.2.1'
-        commit: 'sha1-e090b81e30c4d855ea63bf4b6e59204c09a101ae'
+    'pypa/cibuildwheel@v4.3.5':
+        ref: 'v4.3.5'
+        commit: 'sha1-f9b966cfadf4109556cadc5bb39ddb72d0ce664e'
         owner_id: 647025
         repo_id: 85508223
         uses:
@@ -113,8 +106,3 @@ dependencies:
         commit: 'sha1-d1527c8f67ef9af357290475d4af4b0fab8f12e0'
         owner_id: 580492
         repo_id: 298565987
-    'uraimo/run-on-arch-action@v3.2.1':
-        ref: 'v3.2.1'
-        commit: 'sha1-fa1f3e7de95534497266c7265950b5188355fbfb'
-        owner_id: 181436
-        repo_id: 211340922
