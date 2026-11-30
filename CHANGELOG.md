@@ -1,13 +1,19 @@
 # Changelog
 
-## Unreleased
-### Fixed
-- Honor `SETUPTOOLS_EXT_SUFFIX` when replacing extension suffixes for limited-API builds.
-- Select PyO3's ABI3T features for limited-API builds targeting free-threaded Python.
+## 1.14.0 (2026-11-30)
 
 ### Packaging
-- Drop support for Python 3.9.
-- Bump `setuptools` minimum version to 83.0.
+- Drop support for Python 3.9. [#615](https://github.com/PyO3/setuptools-rust/pull/615)
+- Bump the minimum supported `setuptools` version to 83.0. [#615](https://github.com/PyO3/setuptools-rust/pull/615)
+
+### Changed
+
+- Stop passing `-sWASM_BIGINT` for Emscripten builds; let Rust 1.95 and newer set flags automatically. [#568](https://github.com/PyO3/setuptools-rust/pull/568)
+
+### Fixed
+- Honor `SETUPTOOLS_EXT_SUFFIX` when replacing extension suffixes for limited-API builds. [#623](https://github.com/PyO3/setuptools-rust/pull/623)
+- Select PyO3's ABI3T features for limited-API builds targeting free-threaded Python 3.15 and newer. [#622](https://github.com/PyO3/setuptools-rust/pull/622)
+- Query Cargo for package and target directory metadata without resolving Rust dependencies, and decode Cargo metadata as UTF-8. [#620](https://github.com/PyO3/setuptools-rust/pull/620)
 
 ## 1.13.0 (2026-06-27)
 ### Added
