@@ -573,7 +573,7 @@ requires-dist = [
 [package.metadata.requires-dev]
 bootstrap = [{ name = "uv" }]
 build = [
-    { name = "setuptools", specifier = ">=62.4" },
+    { name = "setuptools", specifier = ">=83.0" },
     { name = "setuptools-scm" },
 ]
 ci = [{ name = "nox" }]

@@ -7,6 +7,7 @@ requires-python = ">=3.10"
 keywords = ["distutils", "setuptools", "rust"]
 authors = [
     {name = "Nikolay Kim", email = "fafhrd91@gmail.com"},
+    {name = "David Hewitt", email = "mail@davidhewitt.dev"},
 ]
 classifiers = [
     "Topic :: Software Development :: Version Control",
@@ -47,12 +48,12 @@ Documentation = "https://setuptools-rust.readthedocs.io"
 Changelog = "https://github.com/PyO3/setuptools-rust/blob/main/CHANGELOG.md"
 
 [build-system]
-requires = ["setuptools>=62.4", "setuptools_scm"]
+requires = ["setuptools>=83.0", "setuptools_scm"]
 build-backend = "setuptools.build_meta"
 
 [dependency-groups]
 ci = ["nox"]
-build = ["setuptools>=62.4", "setuptools_scm"]
+build = ["setuptools>=83.0", "setuptools_scm"]
 mypy = ["mypy", "fat_macho", "types-setuptools"]
 # setup-uv reads the locked version without installing it into the CI environment.
 bootstrap = ["uv"]
